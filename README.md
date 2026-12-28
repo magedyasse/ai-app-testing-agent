@@ -125,11 +125,11 @@ python -m app.main --package com.android.settings --goal "Search for wifi in Set
 ```
 This saves step screenshots, UI XML snapshots, `report.json`, and `report.md` under `artifacts/runs/<run_id>/`.
 
-### Run the FastAPI Backend Locally (PowerShell)
+### Run the FastAPI Backend & Web Dashboard Locally (PowerShell)
 ```powershell
 python -m uvicorn app.api:app --host 127.0.0.1 --port 8000 --reload
 ```
-Open interactive Swagger docs at `http://127.0.0.1:8000/docs`, or submit a job from PowerShell:
+Open the built-in **Results & Interactions Dashboard** at `http://127.0.0.1:8000/` (submit tests, watch live status, inspect step actions, screenshots, and UI XML snapshots), or open interactive Swagger docs at `http://127.0.0.1:8000/docs`, or submit a job from PowerShell:
 ```powershell
 $job = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/tests" `
   -ContentType "application/json" `

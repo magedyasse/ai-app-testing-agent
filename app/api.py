@@ -8,13 +8,15 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, status
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.android.controller import AndroidController
 from app.reporting.report import ReportGenerator
 from app.services.job_manager import JobManager, JobRequest
 from app.storage.database import TERMINAL_JOB_STATUSES, JobStatus, JobStore, TestJob
+
+_DASHBOARD_HTML_PATH = Path(__file__).resolve().parent / "static" / "dashboard.html"
 
 
 class CreateTestRequest(BaseModel):
@@ -129,6 +131,15 @@ def create_app(
             api.state.job_manager = JobManager(JobStore(resolved_db))
         return api.state.job_manager
 
+    @api.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def dashboard() -> HTMLResponse:
+        if not _DASHBOARD_HTML_PATH.is_file():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Dashboard UI asset not found.",
+            )
+        return HTMLResponse(content=_DASHBOARD_HTML_PATH.read_text(encoding="utf-8"))
+
     @api.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
@@ -211,6 +222,44 @@ def create_app(
         }
         markdown = ReportGenerator().render_markdown(report_data)
         return PlainTextResponse(content=markdown, media_type="text/markdown")
+
+    def _find_step_artifact(job_id: str, step_number: int, field_name: str, expected_suffix: str) -> Path:
+        job = _manager().get_job(job_id)
+        if job is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Test job not found.")
+        steps = (job.result or {}).get("steps") or []
+        for step in steps:
+            if step.get("step_number") == step_number:
+                raw_path = step.get(field_name)
+                if not raw_path:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail=f"Artifact '{field_name}' not recorded for step {step_number}.",
+                    )
+                artifact_path = Path(raw_path).resolve()
+                if not artifact_path.is_file() or artifact_path.suffix.lower() != expected_suffix:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail=f"Artifact file for step {step_number} is unavailable.",
+                    )
+                return artifact_path
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Step {step_number} not found for job '{job_id}'.",
+        )
+
+    @api.get("/tests/{job_id}/steps/{step_number}/screenshot")
+    def get_step_screenshot(job_id: str, step_number: int) -> FileResponse:
+        shot_path = _find_step_artifact(job_id, step_number, "screenshot_path", ".png")
+        return FileResponse(shot_path, media_type="image/png")
+
+    @api.get("/tests/{job_id}/steps/{step_number}/xml", response_class=PlainTextResponse)
+    def get_step_xml(job_id: str, step_number: int) -> PlainTextResponse:
+        xml_path = _find_step_artifact(job_id, step_number, "xml_snapshot_path", ".xml")
+        return PlainTextResponse(
+            content=xml_path.read_text(encoding="utf-8"),
+            media_type="application/xml",
+        )
 
     return api
 

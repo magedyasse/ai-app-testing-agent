@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI App Testing Agent — Dashboard</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --red: #f85149;
+      --amber: #d29922;
+      --purple: #a371f7;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .checkbox-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .checkbox-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .preset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    button, .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+    }
+    button:hover, .btn-link:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: #238636;
+      border-color: #2ea043;
+      color: #fff;
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px;
+    }
+    .btn-primary:hover { background: #2ea043; }
+    .btn-danger {
+      background: rgba(248, 81, 73, 0.14);
+      border-color: rgba(248, 81, 73, 0.5);
+      color: var(--red);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .badge-pass { background: rgba(63, 185, 80, 0.18); color: var(--green); border: 1px solid rgba(63, 185, 80, 0.4); }
+    .badge-fail { background: rgba(248, 81, 73, 0.18); color: var(--red); border: 1px solid rgba(248, 81, 73, 0.4); }
+    .badge-inconclusive { background: rgba(210, 153, 34, 0.18); color: var(--amber); border: 1px solid rgba(210, 153, 34, 0.4); }
+    .badge-running { background: rgba(88, 166, 255, 0.18); color: var(--accent); border: 1px solid rgba(88, 166, 255, 0.45); }
+    .badge-muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    .runs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+    }
+    .run-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .run-item:hover { border-color: var(--accent); }
+    .run-item.active { border-color: var(--accent); background: rgba(88, 166, 255, 0.08); }
+    .run-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .run-goal {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .run-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .meta-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .callout-error {
+      background: rgba(248, 81, 73, 0.1);
+      border: 1px solid rgba(248, 81, 73, 0.35);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-bottom: 18px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr 140px;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .step-card { grid-template-columns: 1fr; }
+    }
+    .step-title {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .action-code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: rgba(163, 113, 247, 0.16);
+      color: #d2a8ff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .step-reason {
+      font-size: 0.88rem;
+      margin: 6px 0;
+    }
+    .step-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .chip-ok { color: var(--green); border-color: rgba(63, 185, 80, 0.35); }
+    .chip-warn { color: var(--amber); border-color: rgba(210, 153, 34, 0.35); }
+    .chip-err { color: var(--red); border-color: rgba(248, 81, 73, 0.35); }
+
+    .shot-thumb {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #000;
+      cursor: zoom-in;
+    }
+    .shot-placeholder {
+      height: 120px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .xml-viewer {
+      margin-top: 10px;
+      background: #090c10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 260px;
+      overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.75rem;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: #c9d1d9;
+      display: none;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .form-msg {
+      margin-top: 8px;
+      font-size: 0.82rem;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal img {
+      max-width: 92vw;
+      max-height: 90vh;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>AI App Testing Agent — Results &amp; Interactions Dashboard</span>
+    </div>
+    <div class="header-actions">
+      <span id="poll-status" style="font-size:0.8rem; color:var(--muted);">Idle</span>
+      <button type="button" class="btn-sm" onclick="refreshJobs()">Refresh</button>
+      <a class="btn-link btn-sm" href="/docs" target="_blank" rel="noopener">API Docs</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Runs</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Passed</div>
+        <div class="kpi-value" style="color:var(--green)" id="kpi-pass">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Failed</div>
+        <div class="kpi-value" style="color:var(--red)" id="kpi-fail">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Inconclusive</div>
+        <div class="kpi-value" style="color:var(--amber)" id="kpi-inconclusive">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Jobs</div>
+        <div class="kpi-value" style="color:var(--accent)" id="kpi-active">0</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- Left column: Submit Form + Runs List -->
+      <div>
+        <div class="panel">
+          <h2>Run New Test</h2>
+          <form id="submit-form">
+            <label for="package_name">Android Package Name</label>
+            <input id="package_name" type="text" required placeholder="com.android.settings" value="com.android.settings" />
+            <div class="preset-row">
+              <button type="button" class="preset-btn" onclick="applyPreset('com.android.settings', 'Search for wifi in Settings and verify Wi-Fi options appear')">Settings Wi-Fi</button>
+              <button type="button" class="preset-btn" onclick="applyPreset('com.google.android.deskclock', 'Switch to the Timer tab in Clock and verify timer controls are visible')">Clock Timer</button>
+              <button type="button" class="preset-btn" onclick="applyPreset('com.android.settings', 'Find and enable the Quantum Teleportation toggle inside Settings')">Negative Test</button>
+            </div>
+
+            <label for="goal">Natural-Language Goal</label>
+            <textarea id="goal" required placeholder="Describe what the agent should test...">Search for wifi in Settings and verify Wi-Fi options appear</textarea>
+
+            <label for="apk_path">Local APK Path (optional)</label>
+            <input id="apk_path" type="text" placeholder="Leave empty if app is already installed" />
+
+            <div class="row-2">
+              <div>
+                <label for="max_steps">Max Steps</label>
+                <input id="max_steps" type="number" min="1" max="50" value="8" />
+              </div>
+              <div>
+                <label for="timeout_seconds">Timeout (sec)</label>
+                <input id="timeout_seconds" type="number" min="10" max="900" value="120" />
+              </div>
+            </div>
+
+            <div class="checkbox-row">
+              <label><input id="stop_after_run" type="checkbox" checked /> Stop app after run</label>
+              <label><input id="reset_before_run" type="checkbox" /> Reset app data first</label>
+            </div>
+
+            <button type="submit" class="btn-primary" id="submit-btn">Start Autonomous Test</button>
+            <div id="form-msg" class="form-msg"></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>
+            <span>Recent Test Runs</span>
+            <span id="runs-count" style="font-size:0.78rem; color:var(--muted);">0</span>
+          </h2>
+          <div id="runs-list" class="runs-list">
+            <div class="empty-state">No test runs yet. Submit a test above to get started.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column: Run Details & Step Interactions -->
+      <div class="panel" id="detail-panel">
+        <div class="empty-state">
+          <h3>Select a test run to inspect results &amp; interactions</h3>
+          <p>You will see checkpoints, independent verification evidence, step-by-step agent actions, screenshots, and UIAutomator XML snapshots.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-size Screenshot Lightbox -->
+  <div id="lightbox" class="modal" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="Step screenshot preview" />
+  </div>
+
+  <script>
+    let allJobs = [];
+    let selectedJobId = null;
+    let pollTimer = null;
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function badgeClass(label) {
+      const upper = String(label || "").toUpperCase();
+      if (upper === "PASS" || upper === "COMPLETED") return "badge-pass";
+      if (upper === "FAIL" || upper === "FAILED") return "badge-fail";
+      if (upper === "INCONCLUSIVE") return "badge-inconclusive";
+      if (upper === "RUNNING" || upper === "PENDING") return "badge-running";
+      return "badge-muted";
+    }
+
+    function applyPreset(pkg, goal) {
+      document.getElementById("package_name").value = pkg;
+      document.getElementById("goal").value = goal;
+    }
+
+    function openLightbox(src) {
+      const modal = document.getElementById("lightbox");
+      document.getElementById("lightbox-img").src = src;
+      modal.classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    function updateKPIs(jobs) {
+      const total = jobs.length;
+      const passed = jobs.filter(j => j.test_outcome === "PASS").length;
+      const failed = jobs.filter(j => j.test_outcome === "FAIL" || j.status === "FAILED").length;
+      const inconclusive = jobs.filter(j => j.test_outcome === "INCONCLUSIVE").length;
+      const active = jobs.filter(j => j.status === "PENDING" || j.status === "RUNNING").length;
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-pass").textContent = passed;
+      document.getElementById("kpi-fail").textContent = failed;
+      document.getElementById("kpi-inconclusive").textContent = inconclusive;
+      document.getElementById("kpi-active").textContent = active;
+      document.getElementById("runs-count").textContent = `${total} run(s)`;
+
+      const pollLabel = document.getElementById("poll-status");
+      if (active > 0) {
+        pollLabel.textContent = `Auto-refreshing (${active} active)...`;
+        if (!pollTimer) {
+          pollTimer = setInterval(refreshJobs, 2500);
+        }
+      } else {
+        pollLabel.textContent = "Up to date";
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+    }
+
+    function renderRunsList(jobs) {
+      const container = document.getElementById("runs-list");
+      if (!jobs.length) {
+        container.innerHTML = `<div class="empty-state">No test runs yet. Submit a test above to get started.</div>`;
+        return;
+      }
+
+      container.innerHTML = jobs.map(job => {
+        const displayLabel = job.test_outcome || job.status;
+        const activeClass = job.id === selectedJobId ? "active" : "";
+        const timeText = job.created_at ? new Date(job.created_at).toLocaleTimeString() : "";
+        return `
+          <div class="run-item ${activeClass}" onclick="selectJob('${escapeHtml(job.id)}')">
+            <div class="run-item-top">
+              <span class="badge ${badgeClass(displayLabel)}">${escapeHtml(displayLabel)}</span>
+              <span style="font-size:0.74rem; color:var(--muted);">${escapeHtml(timeText)}</span>
+            </div>
+            <div class="run-goal">${escapeHtml(job.goal)}</div>
+            <div class="run-meta">${escapeHtml(job.package_name)} · ${escapeHtml(job.status)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function refreshJobs() {
+      try {
+        const res = await fetch("/tests?limit=50");
+        if (!res.ok) return;
+        allJobs = await res.json();
+        updateKPIs(allJobs);
+        renderRunsList(allJobs);
+
+        if (!selectedJobId && allJobs.length > 0) {
+          selectedJobId = allJobs[0].id;
+          renderRunsList(allJobs);
+        }
+        if (selectedJobId) {
+          await loadJobDetail(selectedJobId);
+        }
+      } catch (err) {
+        console.error("Failed to fetch jobs:", err);
+      }
+    }
+
+    async function selectJob(jobId) {
+      selectedJobId = jobId;
+      renderRunsList(allJobs);
+      await loadJobDetail(jobId);
+    }
+
+    async function cancelJob(jobId) {
+      const res = await fetch(`/tests/${encodeURIComponent(jobId)}/cancel`, { method: "POST" });
+      if (res.ok) {
+        await refreshJobs();
+      }
+    }
+
+    async function toggleXml(jobId, stepNumber, btn) {
+      const pre = document.getElementById(`xml-${stepNumber}`);
+      if (!pre) return;
+      if (pre.style.display === "block") {
+        pre.style.display = "none";
+        btn.textContent = "Inspect UI XML";
+        return;
+      }
+      if (!pre.dataset.loaded) {
+        btn.textContent = "Loading XML...";
+        const res = await fetch(`/tests/${encodeURIComponent(jobId)}/steps/${stepNumber}/xml`);
+        if (res.ok) {
+          pre.textContent = await res.text();
+          pre.dataset.loaded = "1";
+        } else {
+          pre.textContent = "XML snapshot not available for this step.";
+        }
+      }
+      pre.style.display = "block";
+      btn.textContent = "Hide UI XML";
+    }
+
+    async function loadJobDetail(jobId) {
+      const panel = document.getElementById("detail-panel");
+      const statusRes = await fetch(`/tests/${encodeURIComponent(jobId)}`);
+      if (!statusRes.ok) return;
+      const job = await statusRes.json();
+
+      let resultData = null;
+      if (job.status === "COMPLETED" || job.status === "FAILED" || job.status === "CANCELLED") {
+        const resResp = await fetch(`/tests/${encodeURIComponent(jobId)}/result`);
+        if (resResp.ok) {
+          const wrapped = await resResp.json();
+          resultData = wrapped.result || null;
+        }
+      }
+
+      const displayBadge = job.test_outcome || job.status;
+      const isActive = job.status === "PENDING" || job.status === "RUNNING";
+      const metrics = resultData?.metrics || {};
+      const model = resultData?.model || resultData?.usage || {};
+      const costStr = typeof model.estimated_cost_usd === "number"
+        ? `$${model.estimated_cost_usd.toFixed(6)}`
+        : "N/A";
+
+      let html = `
+        <div class="detail-header">
+          <div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+              <span class="badge ${badgeClass(displayBadge)}">${escapeHtml(displayBadge)}</span>
+              <span class="badge badge-muted">Job: ${escapeHtml(job.status)}</span>
+              ${job.failure_category && job.failure_category !== "none"
+                ? `<span class="badge badge-inconclusive">${escapeHtml(job.failure_category)}</span>`
+                : ""}
+            </div>
+            <h2 style="margin:4px 0;">${escapeHtml(job.goal)}</h2>
+            <div style="font-size:0.84rem; color:var(--muted);">
+              Package: <code>${escapeHtml(job.package_name)}</code> · Job ID: <code>${escapeHtml(job.id)}</code>
+            </div>
+            <div class="meta-strip">
+              <span class="meta-pill">Steps: <strong>${escapeHtml(metrics.total_steps ?? (resultData?.steps?.length ?? 0))}</strong></span>
+              <span class="meta-pill">Recoveries: <strong>${escapeHtml(metrics.recovery_count ?? 0)}</strong></span>
+              <span class="meta-pill">Time: <strong>${escapeHtml(metrics.elapsed_seconds ?? "-")}s</strong></span>
+              <span class="meta-pill">Tokens: <strong>${escapeHtml(model.total_tokens ?? 0)}</strong></span>
+              <span class="meta-pill">Est. Cost: <strong>${escapeHtml(costStr)}</strong></span>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            ${isActive
+              ? `<button type="button" class="btn-danger btn-sm" onclick="cancelJob('${escapeHtml(job.id)}')">Cancel Job</button>`
+              : `<a class="btn-link btn-sm" href="/tests/${encodeURIComponent(job.id)}/report" target="_blank" rel="noopener">Markdown Report</a>`}
+          </div>
+        </div>
+      `;
+
+      if (isActive) {
+        html += `
+          <div class="empty-state">
+            <h3>Job is currently ${escapeHtml(job.status)}...</h3>
+            <p>The agent is executing on the local Android Emulator. This view refreshes automatically.</p>
+          </div>
+        `;
+        panel.innerHTML = html;
+        return;
+      }
+
+      if (resultData?.failure_explanation || job.error_message) {
+        html += `
+          <div class="callout-error">
+            <strong>Failure / Outcome Explanation:</strong><br/>
+            ${escapeHtml(resultData?.failure_explanation || job.error_message)}
+          </div>
+        `;
+      } else if (job.summary) {
+        html += `<p style="margin-top:0; font-size:0.9rem;"><strong>Summary:</strong> ${escapeHtml(job.summary)}</p>`;
+      }
+
+      // Checkpoints & Verification Evidence
+      const checkpoints = resultData?.plan?.checkpoints || [];
+      if (checkpoints.length) {
+        html += `
+          <h3 style="margin:16px 0 8px; font-size:0.95rem;">Checkpoints</h3>
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Status</th><th>Description</th><th>Expected Texts</th></tr>
+            </thead>
+            <tbody>
+              ${checkpoints.map(cp => `
+                <tr>
+                  <td><code>${escapeHtml(cp.id)}</code></td>
+                  <td><span class="badge ${cp.completed ? "badge-pass" : "badge-inconclusive"}">${cp.completed ? "PASS" : "UNVERIFIED"}</span></td>
+                  <td>${escapeHtml(cp.description)}</td>
+                  <td>${escapeHtml((cp.expected_texts || []).join(", ") || "-")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const verifications = resultData?.verification_history || [];
+      if (verifications.length) {
+        html += `
+          <h3 style="margin:16px 0 8px; font-size:0.95rem;">Independent Verification History</h3>
+          <table>
+            <thead>
+              <tr><th>Checkpoint</th><th>Verified</th><th>Observed Package</th><th>Evidence</th></tr>
+            </thead>
+            <tbody>
+              ${verifications.map(rec => `
+                <tr>
+                  <td><code>${escapeHtml(rec.checkpoint_id)}</code></td>
+                  <td><span class="badge ${rec.verified ? "badge-pass" : "badge-fail"}">${rec.verified ? "TRUE" : "FALSE"}</span></td>
+                  <td><code>${escapeHtml(rec.screen_package || "unknown")}</code></td>
+                  <td>${escapeHtml(rec.evidence)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      // Step-by-Step Interactions
+      const steps = resultData?.steps || [];
+      html += `<h3 style="margin:18px 0 10px; font-size:0.95rem;">Step-by-Step Interactions (${steps.length})</h3>`;
+      if (!steps.length) {
+        html += `<div class="empty-state">No interaction steps recorded for this run.</div>`;
+      } else {
+        html += `<div class="step-list">` + steps.map(step => {
+          const action = step.action || {};
+          const target = action.element_id || action.direction || action.key || (action.wait_seconds ? `${action.wait_seconds}s` : "");
+          const actionText = target ? `${action.action}(${target})` : `${action.action}`;
+          const shotUrl = `/tests/${encodeURIComponent(job.id)}/steps/${step.step_number}/screenshot`;
+
+          return `
+            <div class="step-card">
+              <div>
+                <div class="step-title">
+                  <strong>Step ${escapeHtml(step.step_number)}</strong>
+                  <span class="action-code">${escapeHtml(actionText)}</span>
+                  ${action.text ? `<span class="chip">text: "${escapeHtml(action.text)}"</span>` : ""}
+                  <span class="chip">pkg: ${escapeHtml(step.screen_package || "unknown")}</span>
+                </div>
+                <div class="step-reason">${escapeHtml(action.reason || "")}</div>
+                <div class="step-chips">
+                  <span class="chip ${step.validation_passed ? "chip-ok" : "chip-err"}">
+                    ${step.validation_passed ? "Valid Action" : "Invalid: " + escapeHtml(step.validation_error)}
+                  </span>
+                  <span class="chip ${step.executed ? "chip-ok" : "chip-warn"}">
+                    ${step.executed ? "Executed" : "Not Executed"}
+                  </span>
+                  <span class="chip ${step.screen_changed ? "chip-ok" : "chip-warn"}">
+                    ${step.screen_changed ? "Screen Changed" : "No Screen Change"}
+                  </span>
+                  ${step.usage ? `<span class="chip">${escapeHtml(step.usage.total_tokens)} tokens</span>` : ""}
+                  ${(step.newly_verified_checkpoints || []).length
+                    ? `<span class="chip chip-ok">Verified: ${escapeHtml(step.newly_verified_checkpoints.join(", "))}</span>`
+                    : ""}
+                  ${step.recovery_note
+                    ? `<span class="chip chip-warn">Recovery: ${escapeHtml(step.recovery_note)}</span>`
+                    : ""}
+                  ${step.execution_error
+                    ? `<span class="chip chip-err">${escapeHtml(step.execution_error)}</span>`
+                    : ""}
+                </div>
+                ${step.xml_snapshot_path
+                  ? `<div style="margin-top:10px;">
+                       <button type="button" class="btn-sm" onclick="toggleXml('${escapeHtml(job.id)}', ${Number(step.step_number)}, this)">Inspect UI XML</button>
+                       <pre id="xml-${Number(step.step_number)}" class="xml-viewer"></pre>
+                     </div>`
+                  : ""}
+              </div>
+              <div>
+                ${step.screenshot_path
+                  ? `<img class="shot-thumb" src="${shotUrl}" alt="Step ${escapeHtml(step.step_number)} screenshot" onclick="openLightbox('${shotUrl}')" />`
+                  : `<div class="shot-placeholder">No screenshot</div>`}
+              </div>
+            </div>
+          `;
+        }).join("") + `</div>`;
+      }
+
+      panel.innerHTML = html;
+    }
+
+    document.getElementById("submit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("form-msg");
+      const btn = document.getElementById("submit-btn");
+      msg.textContent = "Submitting test job...";
+      msg.style.color = "var(--muted)";
+      btn.disabled = true;
+
+      const apkRaw = document.getElementById("apk_path").value.trim();
+      const payload = {
+        package_name: document.getElementById("package_name").value.trim(),
+        goal: document.getElementById("goal").value.trim(),
+        apk_path: apkRaw || null,
+        max_steps: Number(document.getElementById("max_steps").value),
+        timeout_seconds: Number(document.getElementById("timeout_seconds").value),
+        stop_after_run: document.getElementById("stop_after_run").checked,
+        reset_before_run: document.getElementById("reset_before_run").checked,
+      };
+
+      try {
+        const res = await fetch("/tests", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json();
+        if (!res.ok) {
+          const detail = Array.isArray(body.detail)
+            ? body.detail.map(d => d.msg).join("; ")
+            : (body.detail || "Validation error");
+          msg.textContent = `Error (${res.status}): ${detail}`;
+          msg.style.color = "var(--red)";
+        } else {
+          msg.textContent = `Job submitted (${body.id.slice(0, 8)}...) — running in background!`;
+          msg.style.color = "var(--green)";
+          selectedJobId = body.id;
+          await refreshJobs();
+        }
+      } catch (err) {
+        msg.textContent = `Network error: ${err}`;
+        msg.style.color = "var(--red)";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    refreshJobs();
+  </script>
+</body>
+</html>
