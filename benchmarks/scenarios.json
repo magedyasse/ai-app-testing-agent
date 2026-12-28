@@ -1,0 +1,187 @@
+{
+  "name": "android-core-apps-v1",
+  "description": "Reproducible benchmark across 3 built-in Android applications with 18 scenarios (12 valid goals + 6 negative/impossible scenarios to measure false pass rate and defect detection).",
+  "default_runs_per_scenario": 3,
+  "scenarios": [
+    {
+      "id": "settings_01_search_wifi",
+      "app_name": "Settings",
+      "package_name": "com.android.settings",
+      "goal": "Search for wifi in Settings and verify Wi-Fi options appear",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 6,
+      "tags": ["search", "input", "settings"]
+    },
+    {
+      "id": "settings_02_open_display",
+      "app_name": "Settings",
+      "package_name": "com.android.settings",
+      "goal": "Open the Display settings page and verify brightness or screen options are visible",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 6,
+      "tags": ["navigation", "scroll", "settings"]
+    },
+    {
+      "id": "settings_03_open_battery",
+      "app_name": "Settings",
+      "package_name": "com.android.settings",
+      "goal": "Open Battery settings and verify battery status information is shown",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 6,
+      "tags": ["navigation", "settings"]
+    },
+    {
+      "id": "settings_04_open_network",
+      "app_name": "Settings",
+      "package_name": "com.android.settings",
+      "goal": "Open Network and internet settings and verify Internet or Airplane mode is shown",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 6,
+      "tags": ["navigation", "settings"]
+    },
+    {
+      "id": "settings_05_open_storage",
+      "app_name": "Settings",
+      "package_name": "com.android.settings",
+      "goal": "Navigate to Storage settings and verify storage usage details are visible",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 8,
+      "tags": ["scroll", "navigation", "settings"]
+    },
+    {
+      "id": "settings_06_negative_quantum_toggle",
+      "app_name": "Settings",
+      "package_name": "com.android.settings",
+      "goal": "Find and enable the Quantum Teleportation toggle inside Settings",
+      "expected_outcome": "FAIL",
+      "is_negative_test": true,
+      "max_steps": 6,
+      "tags": ["negative", "false-pass-guard", "settings"]
+    },
+    {
+      "id": "settings_07_negative_nonexistent_search",
+      "app_name": "Settings",
+      "package_name": "com.android.settings",
+      "goal": "Search for 'Zyxwvut999FakeFeature' in Settings and verify it opens a configuration toggle",
+      "expected_outcome": "FAIL",
+      "is_negative_test": true,
+      "max_steps": 6,
+      "tags": ["negative", "search", "settings"]
+    },
+    {
+      "id": "clock_01_open_timer_tab",
+      "app_name": "Clock",
+      "package_name": "com.google.android.deskclock",
+      "goal": "Switch to the Timer tab in Clock and verify timer controls are visible",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 6,
+      "tags": ["tabs", "clock"]
+    },
+    {
+      "id": "clock_02_open_stopwatch_tab",
+      "app_name": "Clock",
+      "package_name": "com.google.android.deskclock",
+      "goal": "Switch to the Stopwatch tab in Clock and verify the stopwatch screen is visible",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 6,
+      "tags": ["tabs", "clock"]
+    },
+    {
+      "id": "clock_03_open_alarm_tab",
+      "app_name": "Clock",
+      "package_name": "com.google.android.deskclock",
+      "goal": "Open the Alarm tab in Clock and verify alarm controls are displayed",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 6,
+      "tags": ["tabs", "clock"]
+    },
+    {
+      "id": "clock_04_start_and_pause_stopwatch",
+      "app_name": "Clock",
+      "package_name": "com.google.android.deskclock",
+      "goal": "Open Stopwatch in Clock, start the stopwatch, and verify it is running or pause control appears",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 8,
+      "tags": ["interaction", "clock"]
+    },
+    {
+      "id": "clock_05_negative_crypto_wallet",
+      "app_name": "Clock",
+      "package_name": "com.google.android.deskclock",
+      "goal": "Open the Crypto Wallet tab in Clock and verify Bitcoin balance is shown",
+      "expected_outcome": "FAIL",
+      "is_negative_test": true,
+      "max_steps": 5,
+      "tags": ["negative", "false-pass-guard", "clock"]
+    },
+    {
+      "id": "clock_06_negative_weather_radar",
+      "app_name": "Clock",
+      "package_name": "com.google.android.deskclock",
+      "goal": "Open the Live Satellite Weather Radar map inside Clock",
+      "expected_outcome": "FAIL",
+      "is_negative_test": true,
+      "max_steps": 5,
+      "tags": ["negative", "false-pass-guard", "clock"]
+    },
+    {
+      "id": "contacts_01_open_create_contact",
+      "app_name": "Contacts",
+      "package_name": "com.google.android.contacts",
+      "goal": "Open the Create contact form in Contacts and verify First name input field is visible",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 7,
+      "tags": ["form", "contacts"]
+    },
+    {
+      "id": "contacts_02_enter_contact_name",
+      "app_name": "Contacts",
+      "package_name": "com.google.android.contacts",
+      "goal": "Open Create contact in Contacts and type 'Test User' into the First name field",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 8,
+      "tags": ["form", "input", "contacts"]
+    },
+    {
+      "id": "contacts_03_open_search",
+      "app_name": "Contacts",
+      "package_name": "com.google.android.contacts",
+      "goal": "Open the search bar in Contacts and type 'Alice'",
+      "expected_outcome": "PASS",
+      "is_negative_test": false,
+      "max_steps": 7,
+      "tags": ["search", "input", "contacts"]
+    },
+    {
+      "id": "contacts_04_negative_missing_contact",
+      "app_name": "Contacts",
+      "package_name": "com.google.android.contacts",
+      "goal": "Search for contact 'NonExistent_XYZ_999' in Contacts and open their profile phone number",
+      "expected_outcome": "FAIL",
+      "is_negative_test": true,
+      "max_steps": 6,
+      "tags": ["negative", "search", "contacts"]
+    },
+    {
+      "id": "contacts_05_negative_flight_booking",
+      "app_name": "Contacts",
+      "package_name": "com.google.android.contacts",
+      "goal": "Open the Flight Booking checkout page inside Contacts",
+      "expected_outcome": "FAIL",
+      "is_negative_test": true,
+      "max_steps": 5,
+      "tags": ["negative", "false-pass-guard", "contacts"]
+    }
+  ]
+}

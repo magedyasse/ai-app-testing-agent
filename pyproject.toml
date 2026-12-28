@@ -1,0 +1,25 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 105
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S"]
+ignore = [
+    "E501",  # Handled pragmatically for long prompt strings and XML fixtures
+    "S101",  # assert is used intentionally in tests and internal type narrowing
+    "S314",  # xml.etree.ElementTree in Python 3.12 Expat does not resolve external entities
+    "S603",  # subprocess.run is invoked strictly without shell=True and with validated args
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S108"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
