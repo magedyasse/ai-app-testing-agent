@@ -79,7 +79,7 @@ class AndroidController:
         default_timeout: float = 30.0,
     ) -> None:
         self.device_id = device_id or os.getenv("ANDROID_DEVICE_ID")
-        self.adb_path = adb_path or os.getenv("ADB_PATH", "adb")
+        self.adb_path: str = adb_path or os.getenv("ADB_PATH") or "adb"
         self.default_timeout = default_timeout
 
     def _build_adb_command(self, args: Sequence[str], *, use_device: bool = True) -> list[str]:

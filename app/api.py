@@ -103,7 +103,7 @@ def create_app(
 ) -> FastAPI:
     """Create and configure the FastAPI application with managed worker lifespan."""
     owns_manager = job_manager is None
-    resolved_db = db_path or os.getenv("DATABASE_PATH", "ai_testing_agent.db")
+    resolved_db: str | Path = db_path or os.getenv("DATABASE_PATH") or "ai_testing_agent.db"
 
     @asynccontextmanager
     async def lifespan(app_instance: FastAPI):

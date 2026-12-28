@@ -122,15 +122,15 @@ class GeminiProvider(LLMProvider):
         http_client: httpx.Client | None = None,
     ) -> None:
         load_dotenv()
-        resolved_key = (api_key or os.getenv("GEMINI_API_KEY", "")).strip()
+        resolved_key = (api_key or os.getenv("GEMINI_API_KEY") or "").strip()
         if not resolved_key:
             raise LLMAuthError(
                 "GEMINI_API_KEY is not set. Add it to your local `.env` file or environment."
             )
 
-        self.api_key = resolved_key
-        self.model = (model or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")).strip()
-        self.api_mode = (api_mode or os.getenv("GEMINI_API_MODE", "ai_studio")).strip().lower()
+        self.api_key: str = resolved_key
+        self.model: str = (model or os.getenv("GEMINI_MODEL") or "gemini-3.5-flash-lite").strip()
+        self.api_mode: str = (api_mode or os.getenv("GEMINI_API_MODE") or "ai_studio").strip().lower()
         self.timeout = timeout
         self.max_retries = max(0, max_retries)
         self._http_client = http_client
@@ -255,7 +255,7 @@ class GeminiProvider(LLMProvider):
 def create_llm_provider(provider_name: str | None = None) -> LLMProvider:
     """Create the configured LLMProvider instance from environment variables."""
     load_dotenv()
-    selected = (provider_name or os.getenv("LLM_PROVIDER", "gemini")).strip().lower()
+    selected = (provider_name or os.getenv("LLM_PROVIDER") or "gemini").strip().lower()
     if selected == "gemini":
         return GeminiProvider()
     raise ValueError(
